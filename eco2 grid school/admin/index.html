@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECO2 GRID Admin - 관리자 통합 관제 시스템</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans KR', sans-serif; background-color: #020617; color: #f8fafc; }
+        .admin-card { background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(51, 65, 85, 1); border-radius: 1.5rem; }
+        .status-badge { padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; }
+        .badge-urgent { background: rgba(239, 68, 68, 0.2); color: #ef4444; border: 1px solid #ef4444; }
+        .badge-merged { background: rgba(59, 130, 246, 0.2); color: #3b82f6; border: 1px solid #3b82f6; }
+        .badge-fixed { background: rgba(16, 185, 129, 0.2); color: #10b981; border: 1px solid #10b981; }
+        .ai-insight { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border-left: 4px solid #10b981; }
+        .scroll-hide::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <header class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4">
+        <div>
+            <h1 class="text-3xl font-bold text-emerald-400 flex items-center gap-3">
+                <span class="p-2 bg-emerald-500/20 rounded-xl text-2xl">📊</span>
+                ECO2 GRID <span class="text-slate-500 font-light text-xl">Admin</span>
+            </h1>
+            <p class="text-slate-400 mt-1">데이터고등학교 에너지 통합 관제 시스템 (관리자 모드)</p>
+        </div>
+        <div class="flex gap-3">
+            <div class="text-right px-4 py-2 bg-slate-900 rounded-xl border border-slate-800">
+                <p class="text-[10px] text-slate-500 uppercase tracking-widest">Server Status</p>
+                <p class="text-emerald-400 font-bold flex items-center justify-end gap-2">● Online</p>
+            </div>
+            <div class="text-right px-4 py-2 bg-slate-900 rounded-xl border border-slate-800">
+                <p class="text-[10px] text-slate-500 uppercase tracking-widest">Today's Reduction</p>
+                <p class="text-white font-bold">42.8kg CO2</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+        <div class="lg:col-span-2 space-y-8">
+            <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="admin-card p-6 flex items-center justify-between">
+                    <div><p class="text-slate-400 text-xs">평균 기온</p><p class="text-2xl font-bold text-white mt-1">26.4°C</p></div>
+                    <div class="text-3xl">🌡️</div>
+                </div>
+                <div class="admin-card p-6 flex items-center justify-between">
+                    <div><p class="text-slate-400 text-xs">평균 습도</p><p class="text-2xl font-bold text-white mt-1">62%</p></div>
+                    <div class="text-3xl">💧</div>
+                </div>
+                <div class="admin-card p-6 flex items-center justify-between">
+                    <div><p class="text-slate-400 text-xs">평균 조도</p><p class="text-2xl font-bold text-white mt-1">480lx</p></div>
+                    <div class="text-3xl">💡</div>
+                </div>
+            </section>
+
+            <section class="admin-card overflow-hidden">
+                <div class="p-6 border-b border-slate-800 flex justify-between items-center bg-slate-900/50">
+                    <h3 class="font-bold text-lg flex items-center gap-2">
+                        <span class="text-blue-400">🤖</span> AI 중복 제보 통합 관리
+                    </h3>
+                    <span class="text-xs text-slate-500">최근 1시간 내 12건의 중복 제보 자동 병합됨</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-800/30 text-slate-500 border-b border-slate-800">
+                            <tr>
+                                <th class="p-4 font-medium">상태/유형</th>
+                                <th class="p-4 font-medium">장소</th>
+                                <th class="p-4 font-medium">제보 내용</th>
+                                <th class="p-4 font-medium">참여 인원</th>
+                                <th class="p-4 font-medium">조치</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800">
+                            <tr class="hover:bg-slate-800/20 transition-colors">
+                                <td class="p-4"><span class="status-badge badge-urgent">긴급</span></td>
+                                <td class="p-4 font-bold">2층 복도</td>
+                                <td class="p-4 text-slate-300">빈 복도 전등 전체 점등</td>
+                                <td class="p-4">
+                                    <div class="flex -space-x-2">
+                                        <div class="w-6 h-6 rounded-full bg-emerald-500 border border-slate-900 flex items-center justify-center text-[8px]">김</div>
+                                        <div class="w-6 h-6 rounded-full bg-blue-500 border border-slate-900 flex items-center justify-center text-[8px]">이</div>
+                                        <div class="w-6 h-6 rounded-full bg-slate-700 border border-slate-900 flex items-center justify-center text-[8px]">+3</div>
+                                    </div>
+                                </td>
+                                <td class="p-4"><button onclick="alert('원격 소등이 완료되었습니다.')" class="bg-emerald-600 hover:bg-emerald-700 px-3 py-1 rounded-md text-xs font-bold">원격 소등</button></td>
+                            </tr>
+                            <tr class="hover:bg-slate-800/20 transition-colors">
+                                <td class="p-4"><span class="status-badge badge-merged">AI 병합</span></td>
+                                <td class="p-4 font-bold">강당</td>
+                                <td class="p-4 text-slate-300">사용하지 않는 에어컨 가동</td>
+                                <td class="p-4"><span class="text-xs text-slate-500">8명 동의</span></td>
+                                <td class="p-4"><button class="bg-slate-700 px-3 py-1 rounded-md text-xs font-bold">확인 완료</button></td>
+                            </tr>
+                            <tr class="hover:bg-slate-800/20 transition-colors">
+                                <td class="p-4"><span class="status-badge badge-fixed">해결됨</span></td>
+                                <td class="p-4 font-bold">3층 화장실</td>
+                                <td class="p-4 text-slate-300 italic">물 누수 제보</td>
+                                <td class="p-4"><span class="text-xs text-slate-500">1명 제보</span></td>
+                                <td class="p-4"><span class="text-emerald-500 text-xs font-bold">조치 완료</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="admin-card p-6">
+                <h3 class="font-bold mb-6 text-slate-300">학교 전체 에너지 소비 및 저감 추이</h3>
+                <div style="height: 250px;">
+                    <canvas id="adminTrendChart"></canvas>
+                </div>
+            </section>
+        </div>
+
+        <div class="space-y-8">
+            
+            <section class="admin-card ai-insight p-6">
+                <h3 class="font-bold text-emerald-400 mb-4 flex items-center gap-2">
+                    <span>✨</span> AI 운영 최적화 제안
+                </h3>
+                <div class="space-y-4">
+                    <div class="bg-emerald-500/5 p-4 rounded-xl border border-emerald-500/20">
+                        <p class="text-xs font-bold text-emerald-400 mb-1">점심시간 조도 최적화</p>
+                        <p class="text-xs text-slate-400 leading-relaxed">오늘 외부 일사량이 풍부하여 복도 측 창가 전등을 80% 어둡게 설정해도 학습 조도(500lx)가 유지됩니다. 원격 일괄 제어를 권장합니다.</p>
+                    </div>
+                    <div class="bg-blue-500/5 p-4 rounded-xl border border-blue-500/20">
+                        <p class="text-xs font-bold text-blue-400 mb-1">피크 전력 경고</p>
+                        <p class="text-xs text-slate-400 leading-relaxed">오후 2시, 전체 학급 에어컨 가동으로 피크 전력 도달이 예상됩니다. 1학년 층의 설정 온도를 순차적으로 1도씩 높이는 '순환 냉방'을 제안합니다.</p>
+                    </div>
+                </div>
+                <button class="w-full mt-4 py-3 bg-emerald-600 rounded-xl font-bold text-sm hover:bg-emerald-700 transition-colors">일괄 적용하기</button>
+            </section>
+
+            <section class="admin-card p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="font-bold text-slate-300">학급별 저감 순위</h3>
+                    <button class="text-[10px] text-emerald-400 border border-emerald-400/30 px-2 py-1 rounded">상세 리포트</button>
+                </div>
+                <div class="space-y-6">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="w-6 h-6 rounded bg-emerald-500/20 text-emerald-500 flex items-center justify-center font-bold text-xs">1</span>
+                            <span class="text-sm font-medium">3학년 2반</span>
+                        </div>
+                        <span class="text-xs font-mono text-emerald-400">985P</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="w-6 h-6 rounded bg-slate-800 text-slate-500 flex items-center justify-center font-bold text-xs">2</span>
+                            <span class="text-sm font-medium">2학년 5반</span>
+                        </div>
+                        <span class="text-xs font-mono text-slate-400">842P</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="w-6 h-6 rounded bg-slate-800 text-slate-500 flex items-center justify-center font-bold text-xs">3</span>
+                            <span class="text-sm font-medium">1학년 1반</span>
+                        </div>
+                        <span class="text-xs font-mono text-slate-400">710P</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="admin-card p-6 bg-slate-900/30 border-dashed">
+                <h3 class="text-xs font-bold text-slate-500 uppercase mb-4 tracking-widest">학교 알리미 연동 정보</h3>
+                <div class="space-y-2 text-[11px] text-slate-400">
+                    <div class="flex justify-between"><span>학급당 평균 학생 수</span><span>24.5명</span></div>
+                    <div class="flex justify-between"><span>시설 예결산 현황</span><span>정상</span></div>
+                    <div class="flex justify-between"><span>전월 에너지 집행률</span><span>82.4%</span></div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="max-w-7xl mx-auto mt-12 p-8 text-[10px] text-slate-600 border-t border-slate-800 flex justify-between">
+        <div>
+            <p><strong>데이터 출처:</strong> 나이스 API(학교 기본 정보), 학교알리미(시설/예산), 기상청 API, IoT 센서 허브(시뮬레이션)</p>
+            <p class="mt-1"><strong>AI 로직:</strong> 사건 기반 클러스터링(Incident Clustering)을 통한 중복 제보 병합 및 에너지 소비 이상 징후 감지</p>
+        </div>
+        <div class="text-right">
+            <p>© 2026 ECO2 GRID SCHOOL SYSTEM</p>
+        </div>
+    </footer>
+
+    <script>
+        window.onload = () => {
+            const ctx = document.getElementById('adminTrendChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['5/15', '5/16', '5/17', '5/18', '5/19', '5/20', '5/21'],
+                    datasets: [
+                        {
+                            label: '에너지 소비량(kWh)',
+                            data: [420, 380, 450, 410, 390, 350, 280],
+                            backgroundColor: 'rgba(51, 65, 85, 0.5)',
+                            borderColor: '#475569',
+                            borderWidth: 1
+                        },
+                        {
+                            label: '탄소 저감 성과(kg)',
+                            data: [35, 42, 38, 45, 50, 55, 62],
+                            type: 'line',
+                            borderColor: '#10b981',
+                            backgroundColor: '#10b981',
+                            tension: 0.4,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: true, labels: { color: '#94a3b8', font: { size: 10 } } }
+                    },
+                    scales: {
+                        y: { grid: { color: '#1e293b' }, ticks: { color: '#64748b', font: { size: 10 } } },
+                        x: { grid: { display: false }, ticks: { color: '#64748b', font: { size: 10 } } }
+                    }
+                }
+            });
+        };
+    </script>
+</body>
+</html>
